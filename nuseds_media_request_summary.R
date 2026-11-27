@@ -2,8 +2,10 @@
 # Calculate and select counts, pivot and produce graph over time counts
 
 # Jennifer Jung, 2026-09-21
+# updates by EA 2026-11-27
 
-setwd(dirname(rstudioapi::getActiveDocumentContext()$path))
+# use R project working directory instead
+#setwd(dirname(rstudioapi::getActiveDocumentContext()$path))
 
 # Load the libraries
 library(DBI)
@@ -13,17 +15,22 @@ library(ggplot2)
 library(openxlsx2)
 
 ## Make .Renviron if needed ----
-install.packages("usethis") # Install if you don't have it
-usethis::edit_r_environ(scope = "user")
+#install.packages("usethis") # Install if you don't have it
+#or just load the package
+library(usethis)
+#usethis::edit_r_environ(scope = "user")
+# use project working directory
+# only needed the first time
+usethis::edit_r_environ(scope = "project")
 
 # Add credentials to the .Renviron
 # user=""
 # pass=""
 # Note: no spaces around '=' and a blank line at the end
 
+# only needed the first time
 # Add .Renviron to git ignore if not already there
 usethis::edit_git_ignore()
-
 
 
 
@@ -35,6 +42,7 @@ drv <- dbDriver("Oracle")
 con <- dbConnect(drv, username = Sys.getenv("user"), password = Sys.getenv("pass"), dbname = Sys.getenv("prod_db"))
 
 # Retrieve data for analysis
+# modify these parameters as needed for individual requests (area, year, species etc)
 # Define SQL query
 SQLquery <- "
   SELECT area, species, analysis_yr, natural_adult_spawners, natural_jack_spawners, natural_spawners_total, tot_adult_ret_river, tot_jack_ret_river, total_return_to_river, unspecified_returns, no_inspections_used
@@ -158,8 +166,9 @@ wb <- wb %>%
   )
 
 # Export to Excel
+# updated to save to relative output folder in working directory
 filename = file.path(
-  paste0("SalmonDatabyArea",
+  paste0("Outputs/SalmonDatabyArea",
     format(Sys.time(), "%Y%m%d_%H%M"),
     ".xlsx"
   ))
