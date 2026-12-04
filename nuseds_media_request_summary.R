@@ -30,7 +30,7 @@ usethis::edit_r_environ(scope = "project")
 
 # only needed the first time
 # Add .Renviron to git ignore if not already there
-usethis::edit_git_ignore()
+#usethis::edit_git_ignore(scope = "project")
 
 
 
@@ -166,6 +166,12 @@ wb <- wb %>%
   )
 
 # Export to Excel
+
+# Create the Outputs folder if it doesn't already exist
+if (!dir.exists("Outputs")) {
+  dir.create("Outputs", recursive = TRUE)
+}
+
 # updated to save to relative output folder in working directory
 filename = file.path(
   paste0("Outputs/SalmonDatabyArea",
